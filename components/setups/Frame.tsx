@@ -4,6 +4,8 @@ import Link from "next/link";
 import { setups, units, type Unit } from "../../lib/setups";
 import { Logo, cx } from "../ui";
 
+const where: Record<string, string> = { hub: "/hub", wall: "/hub/big-screen", roles: "/phone", flow: "/ideas/flow", stock: "/ideas/stock", inbox: "/ideas/inbox" };
+
 // Top bar shared by every setup: which setup this is, and a quick way to the others.
 export function SetupFrame({ slug, children, dark }: { slug: string; children: React.ReactNode; dark?: boolean }) {
   const s = setups.find((x) => x.slug === slug)!;
@@ -11,15 +13,15 @@ export function SetupFrame({ slug, children, dark }: { slug: string; children: R
     <div className={cx("min-h-screen", dark ? "bg-[#0c0701] text-[#fdf3e7]" : "bg-[var(--bg)]")}>
       <header className="sticky top-0 z-40 border-b border-black/20 bg-[#0c0701] text-[#fdf3e7]">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-          <Link href="/setups" className="flex items-center gap-3" aria-label="All six setups">
+          <Link href="/plan" className="flex items-center gap-3" aria-label="The map">
             <span className="rounded-md bg-[#fdf3e7] px-1.5 py-1"><Logo size={26} /></span>
-            <span className="hidden text-sm font-semibold text-[#ec9220] sm:inline">6 ways to set up Home Base</span>
+            <span className="hidden text-sm font-semibold text-[#ec9220] sm:inline">Home Base · other ideas</span>
           </Link>
           <nav className="flex flex-1 flex-wrap items-center justify-end gap-1" aria-label="Setups">
             {setups.map((x) => (
               <Link
                 key={x.slug}
-                href={`/setups/${x.slug}`}
+                href={where[x.slug]}
                 title={x.name}
                 className={cx(
                   "flex h-9 min-w-[36px] items-center justify-center rounded-lg px-2 text-sm font-bold",
