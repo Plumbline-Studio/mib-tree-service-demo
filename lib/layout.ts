@@ -6,20 +6,22 @@ export const today = "Friday, Dec 4";
 // ---------- Who gets which phone ----------
 export type Person = "thomas" | "david" | "phil" | "mike" | "crew";
 export const people: { id: Person; name: string; job: string; phone: string; line: string }[] = [
-  { id: "thomas", name: "Thomas", job: "Owner", phone: "Talk it, it goes to Kat", line: "Press one button and talk. Kat gets it. Only a few things need a yes from him." },
+  { id: "thomas", name: "Thomas", job: "Owner", phone: "Talk it, it goes where it should", line: "Press one button and talk. Say a name and it goes to that person. Otherwise Kat gets it. He still sees every call and text." },
   { id: "david", name: "David", job: "Sells tree work, runs crews", phone: "Leads and estimates", line: "New leads land here fast. Photos, a voice note and a price go to Kat without driving in." },
   { id: "phil", name: "Phil", job: "Hands out the jobs", phone: "Today's jobs and crews", line: "Who goes where today, who is out, crew hours and the photos coming back." },
-  { id: "mike", name: "Mike", job: "Mechanic and builder", phone: "Repairs and parts", line: "What is broken, what is next and what parts to order. Tells Thomas without walking up." },
+  { id: "mike", name: "Mike", job: "Mechanic and builder", phone: "Repair list", line: "Every repair Thomas or anyone names, sorted from urgent to someday. A weekly list of what got done." },
   { id: "crew", name: "Crew lead", job: "Drives and leads a crew", phone: "One job at a time", line: "Where to go, the estimate photo, a photo when you get there and a Done button." },
 ];
 
 // ---------- Kat's shared inbox (calls, voicemails, texts, Facebook, Thomas's recorder) ----------
 export type Via = "Voicemail" | "Call" | "Text" | "Facebook" | "Thomas" | "David" | "Crew";
-export type InboxItem = { id: string; via: Via; from: string; time: string; said: string; next: string; to?: string; missing?: string; money?: string };
+export type InboxItem = { id: string; via: Via; from: string; time: string; said: string; next: string; to?: string; missing?: string; money?: string; unsure?: boolean };
 export const inbox: InboxItem[] = [
-  { id: "i1", via: "Thomas", from: "Thomas (recorder)", time: "8:52 AM", said: "\"Kat, the Garst Mill lady called me. Big oak over the garage. Her number is 540 555 0142. Get David out there today if he can.\"", next: "Sent to David as a new lead", to: "David" },
+  { id: "i0", via: "Thomas", from: "Thomas (talked)", time: "9:10 AM", said: "\"Tell him the trailer is ready Monday.\"", next: "Not sure who \"him\" is. Kat asks Thomas", unsure: true },
+  { id: "i1", via: "Thomas", from: "Thomas (talked)", time: "8:52 AM", said: "\"David, the Garst Mill lady called me. Big oak over the garage. Her number is 540 555 0142. Get out there today if you can.\"", next: "He said David, so it went straight to David", to: "David" },
+  { id: "i1b", via: "Call", from: "(540) 555-0127", time: "8:40 AM", said: "Pressed 1 for estimates. Two pines by the driveway. David took the call.", next: "Went straight to David. Kat sees it here too", to: "David" },
   { id: "i2", via: "Voicemail", from: "(540) 555-0188", time: "8:15 AM", said: "Leaning pine on the fence. Wants someone to look this week. Gave name and street, no house number.", next: "Call back for the house number", missing: "House number" },
-  { id: "i3", via: "Thomas", from: "Thomas (recorder)", time: "8:05 AM", said: "\"Remind me Tuesday to call the freight guy about container 5. And order two boxes of the large gloves.\"", next: "Reminder set for Tue. Gloves added to the order list" },
+  { id: "i3", via: "Thomas", from: "Thomas (talked)", time: "8:05 AM", said: "\"Remind me Tuesday to call the freight guy about container 5. And order two boxes of the large gloves.\"", next: "Reminder set for Tue. Gloves added to the order list" },
   { id: "i4", via: "Facebook", from: "Log splitter question", time: "7:58 AM", said: "Is the 37 ton gas or electric? Can I pick up Saturday?", next: "Answered from the splitter answer sheet. Pickup Saturday needs a yes", money: "Splitter sale" },
   { id: "i5", via: "David", from: "David (estimate)", time: "7:40 AM", said: "Estimate for the Peters Creek church: 6 photos, voice note, price.", next: "Print for Thomas, then send to the customer", to: "Kat", money: "$2,950" },
   { id: "i6", via: "Text", from: "Star City Tree", time: "7:31 AM", said: "2 trailers coming to dump around 11", next: "Added to the dump book" },
@@ -70,9 +72,10 @@ export const where = {
 
 // ---------- Phone samples ----------
 export const thomasHeard = [
+  { time: "9:10 AM", said: "Tell him the trailer is ready Monday", went: "Not sure who. Kat will ask you" },
   { time: "8:52 AM", said: "Garst Mill oak, get David out today", went: "David" },
   { time: "8:05 AM", said: "Call freight Tuesday, order large gloves", went: "Kat" },
-  { time: "7:20 AM", said: "Mike, the grinder belt before the chipper", went: "Mike" },
+  { time: "7:20 AM", said: "Mike, the spider lift needs a new battery", went: "Mike's repair list" },
 ];
 export const thomasNeeds = [
   { text: "Splitter buyer wants pickup Saturday. OK?", from: "Kat" },
@@ -81,6 +84,7 @@ export const thomasNeeds = [
 
 export const davidLeads = [
   { who: "Garst Mill Rd", what: "Big oak over the garage", came: "Thomas, 8:52 AM", when: "Today if you can" },
+  { who: "Driveway pines", what: "Two pines by the driveway", came: "Call, pressed 1, 8:40 AM", when: "This week" },
   { who: "Fence line, Ogden Rd", what: "Leaning pine on the fence", came: "Voicemail, 8:15 AM", when: "This week" },
 ];
 export const davidVisits = [
@@ -94,11 +98,17 @@ export const philCrews = [
   { crew: "Crew 2", lead: "Dale", people: ["Dale", "Eli"], job: "Brambleton Ave stumps", status: "On the way", photos: 0 },
 ];
 
-export const mikeQueue = [
-  { what: "Grinder", status: "Belt on, test today", tag: "Next" },
-  { what: "Chipper #2", status: "Down. Needs a pump", tag: "Parts" },
-  { what: "Stump grinder", status: "Fix to sell", tag: "Later" },
+export type Level = "Urgent" | "High" | "Medium" | "Low" | "Someday";
+export const levels: Level[] = ["Urgent", "High", "Medium", "Low", "Someday"];
+export const mikeQueue: { what: string; status: string; level: Level; from: string }[] = [
+  { what: "Chipper #2", status: "Down. Needs a pump", level: "Urgent", from: "Mike" },
+  { what: "Spider lift", status: "Battery shows yellow. New battery", level: "High", from: "Thomas, talked 7:20 AM" },
+  { what: "Grinder", status: "Belt on, test today", level: "High", from: "Mike" },
+  { what: "Shop Ethernet", status: "Run lines for Kat and Kyle, Monday", level: "Medium", from: "Thomas" },
+  { what: "Stump grinder", status: "Fix to sell", level: "Low", from: "Thomas" },
+  { what: "Old trailer lights", status: "Look at when slow", level: "Someday", from: "Thomas" },
 ];
+export const mikeWeek = { done: ["Grinder side plates", "Dump truck tire", "Splitter #3 hose"], notDone: ["Chipper #2 pump", "Spider lift battery"] };
 export const mikeParts = [
   { part: "Hydraulic pump", for: "Chipper #2", state: "Ordered" },
   { part: "Grinder teeth (set)", for: "Grinder", state: "Need to order" },

@@ -2,18 +2,19 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { hubMenu, rooms, units, todayNumbers } from "../../lib/setups";
-import { inbox, people, today, where, type Via } from "../../lib/layout";
+import { inbox, people, today, where, mikeQueue, mikeWeek, type Via, type InboxItem } from "../../lib/layout";
 import { cx } from "../ui";
 import { Tone } from "../setups/Frame";
 import { MonthGrid } from "./BigScreen";
 
 const viaIcon: Record<Via, string> = { Voicemail: "📞", Call: "📞", Text: "💬", Facebook: "f", Thomas: "🎙", David: "📝", Crew: "🌳" };
-const filters: [string, (v: Via) => boolean][] = [
+const filters: [string, (i: InboxItem) => boolean][] = [
   ["All", () => true],
-  ["From Thomas", (v) => v === "Thomas"],
-  ["Calls", (v) => v === "Voicemail" || v === "Call"],
-  ["Texts & Facebook", (v) => v === "Text" || v === "Facebook"],
-  ["David & crews", (v) => v === "David" || v === "Crew"],
+  ["Not sure", (i) => !!i.unsure],
+  ["From Thomas", (i) => i.via === "Thomas"],
+  ["Calls", (i) => i.via === "Voicemail" || i.via === "Call"],
+  ["Texts & Facebook", (i) => i.via === "Text" || i.via === "Facebook"],
+  ["David & crews", (i) => i.via === "David" || i.via === "Crew"],
 ];
 
 export default function KatHub() {
@@ -45,6 +46,8 @@ export default function KatHub() {
       ))}
       <div className="space-y-0.5">
         <div className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#b0a08c]">Setup</div>
+        <Item id="repairs" label="Repairs (Mike)" />
+        <Item id="imports" label="Import papers" />
         <Item id="phones" label="📱 Phones and people" />
         <Item id="passwords" label="🔑 Passwords" />
       </div>
@@ -67,7 +70,7 @@ export default function KatHub() {
             <h2 className="font-display text-4xl leading-none">Good morning, Kat</h2>
             <button onClick={() => pick("inbox")} className="mt-4 block w-full rounded-2xl border-2 border-[#ec9220] p-4 text-left hover:bg-[var(--sunk)]">
               <div className="label" style={{ color: "#9a5204" }}>You are first to know · {left.length} new</div>
-              <div className="mt-1 text-[15px]">{left.filter((i) => i.via === "Thomas").length} from Thomas's recorder, {left.filter((i) => i.via === "Voicemail" || i.via === "Call").length} voicemail, {left.filter((i) => i.via === "Text" || i.via === "Facebook").length} texts and Facebook, {left.filter((i) => i.via === "David" || i.via === "Crew").length} from David and the crews.</div>
+              <div className="mt-1 text-[15px]">{left.filter((i) => i.unsure).length} not sure who it's for, {left.filter((i) => i.via === "Thomas").length} from Thomas, {left.filter((i) => i.via === "Voicemail" || i.via === "Call").length} voicemail, {left.filter((i) => i.via === "Text" || i.via === "Facebook").length} texts and Facebook, {left.filter((i) => i.via === "David" || i.via === "Crew").length} from David and the crews.</div>
             </button>
             <div className="label mt-5 mb-2">Money today (shows here, never on the big screen)</div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -91,18 +94,20 @@ export default function KatHub() {
         {room === "inbox" && (
           <div>
             <h2 className="font-display text-4xl leading-none">Inbox</h2>
-            <p className="text-sm text-[var(--muted)]">Calls, voicemails (typed out), texts, Facebook, Thomas's recorder, David's estimates and crew Done taps. All in one list.</p>
+            <p className="text-sm text-[var(--muted)]">Calls, voicemails (typed out), texts, Facebook, what Thomas says, David's estimates and crew Done taps. All in one list. If Thomas names a person, it goes straight to them and shows here too. If it's not clear, it waits under Not sure.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {filters.map(([l], i) => (
                 <button key={l} onClick={() => setF(i)} className={cx("rounded-full px-3 py-1.5 text-sm font-semibold", f === i ? "bg-[#0c0701] text-[#fdf3e7]" : "bg-[var(--sunk)] text-[var(--ink-soft)]")}>{l}</button>
               ))}
             </div>
             <div className="mt-3 space-y-2">
-              {left.filter((i) => filters[f][1](i.via)).map((i) => (
+              {left.filter((i) => filters[f][1](i)).map((i) => (
                 <div key={i.id} className="rounded-xl border border-[var(--line)] p-3">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sunk)] font-bold">{viaIcon[i.via]}</span>
                     <b>{i.from}</b><span className="text-[var(--muted)]">{i.via} · {i.time}</span>
+                    {i.unsure && <Tone tone="bad">Not sure who this is for</Tone>}
+                    {i.to && !i.unsure && <Tone>Went to {i.to}</Tone>}
                     {i.missing && <Tone tone="bad">Missing: {i.missing}</Tone>}
                     {i.money && <Tone>{i.money}</Tone>}
                   </div>
@@ -111,6 +116,7 @@ export default function KatHub() {
                     <span className="text-sm text-[var(--ink-soft)]">Next: {i.next}</span>
                     <span className="ml-auto flex gap-1.5">
                       <button className="btn-quiet h-9 min-h-0 text-sm">Send to David</button>
+                      <button className="btn-quiet h-9 min-h-0 text-sm">Send to Mike</button>
                       <button className="btn-quiet h-9 min-h-0 text-sm">Put on calendar</button>
                       <button onClick={() => setDone([...done, i.id])} className="btn h-9 min-h-0 text-sm">Done</button>
                     </span>
@@ -130,6 +136,40 @@ export default function KatHub() {
             </div>
             <p className="text-sm text-[var(--muted)]">Kat keeps this one calendar. The big screen shows the same thing, without money.</p>
             <div className="mt-3 rounded-2xl bg-[#14100b] p-3"><MonthGrid /></div>
+          </div>
+        )}
+
+        {room === "repairs" && (
+          <div>
+            <h2 className="font-display text-4xl leading-none">Repairs</h2>
+            <p className="text-sm text-[var(--muted)]">Mike's list. Anything Thomas says about a machine lands here with a level. Low and Someday get looked at once a month.</p>
+            <div className="mt-3 space-y-2">
+              {mikeQueue.map((m) => (
+                <div key={m.what} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--line)] p-3 text-sm">
+                  <b className="w-32">{m.what}</b><span className="flex-1 text-[var(--ink-soft)]">{m.status}</span>
+                  <span className="text-xs text-[var(--muted)]">From {m.from}</span>
+                  <Tone tone={m.level === "Urgent" ? "bad" : undefined}>{m.level}</Tone>
+                </div>
+              ))}
+            </div>
+            <div className="label mt-5 mb-2">Weekly report for the crew meeting</div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl bg-[var(--sunk)] p-3 text-sm"><b>Done this week</b>{mikeWeek.done.map((d) => <div key={d}>• {d}</div>)}</div>
+              <div className="rounded-xl bg-[var(--sunk)] p-3 text-sm"><b>Not done yet</b>{mikeWeek.notDone.map((d) => <div key={d}>• {d}</div>)}</div>
+            </div>
+          </div>
+        )}
+
+        {room === "imports" && (
+          <div>
+            <h2 className="font-display text-4xl leading-none">Import papers</h2>
+            <p className="mt-2 max-w-[640px] text-[15px] text-[var(--ink-soft)]">One place to scan in shipping and customs papers for each container. Thomas sets his own prices. This page just keeps the papers together.</p>
+            <button className="btn mt-3">Scan a paper</button>
+            <div className="mt-3 space-y-2">
+              {[["Container 5", "Bill of lading, customs form", "Arriving"], ["Container 4", "Bill of lading, invoice, customs form", "In the shop"]].map(([a, b, c]) => (
+                <div key={a} className="flex flex-wrap justify-between gap-2 rounded-xl border border-[var(--line)] p-3 text-sm"><b>{a}</b><span className="text-[var(--ink-soft)]">{b}</span><span className="text-[var(--muted)]">{c}</span></div>
+              ))}
+            </div>
           </div>
         )}
 

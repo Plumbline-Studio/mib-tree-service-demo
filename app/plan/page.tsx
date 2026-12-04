@@ -3,9 +3,9 @@ import { Shell } from "../../components/layout/Shell";
 import { people } from "../../lib/layout";
 
 const steps = [
-  ["🎙", "Thomas talks", "He presses one button and says it. A call, a reminder, a job."],
-  ["📥", "Kat's inbox", "It shows up typed out, with voicemails, texts and Facebook."],
-  ["➡️", "Kat sends it on", "To David, Phil, Mike, a crew, or the calendar."],
+  ["🎙", "Thomas talks", "He presses one button in the app on his phone and says it. A call, a reminder, a job."],
+  ["📥", "It goes where he says", "Say \"David\" or \"Mike\" and it goes to that person. Otherwise it lands in Kat's inbox."],
+  ["➡️", "Not sure? Flagged", "If it isn't clear who it's for, it is flagged for Kat. It never guesses."],
   ["📺", "Everyone sees the day", "The big screen shows the calendar. Phones show each job."],
 ];
 
@@ -44,6 +44,22 @@ export default function Page() {
           <div key={t} className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
             <div className="text-3xl">{i}</div>
             <div className="mt-1 font-semibold">{n + 1}. {t}</div>
+            <p className="text-sm text-[var(--ink-soft)]">{d}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="font-display mt-6 text-3xl leading-none">How calls come in</h2>
+      <p className="mt-1 text-sm text-[var(--muted)]">Thomas keeps his business number. It moves into the phone app, and he gets a new personal number on the same phone.</p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          ["Press 1: estimates", "Rings David. Kat sees it too."],
+          ["Press 2: sales", "Rings Kat."],
+          ["Press 3: Thomas", "For the crew when it can't wait."],
+          ["After 6 PM", "Calls go to Thomas. He has a switch to take every call, like in a storm."],
+        ].map(([t, d]) => (
+          <div key={t} className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
+            <div className="font-semibold">{t}</div>
             <p className="text-sm text-[var(--ink-soft)]">{d}</p>
           </div>
         ))}

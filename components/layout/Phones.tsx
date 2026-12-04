@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
-import { people, thomasHeard, thomasNeeds, davidLeads, davidVisits, philCrews, mikeQueue, mikeParts, where, type Person } from "../../lib/layout";
+import { people, thomasHeard, thomasNeeds, davidLeads, davidVisits, philCrews, mikeQueue, mikeParts, mikeWeek, levels, where, type Person } from "../../lib/layout";
 import { cx, PhotoTile } from "../ui";
 import { PhoneBody } from "./Shell";
 
@@ -19,6 +19,7 @@ function Card({ children, className }: { children: React.ReactNode; className?: 
 
 export function ThomasPhone() {
   const [rec, setRec] = useState<"idle" | "on" | "sent">("idle");
+  const [allMe, setAllMe] = useState(false);
   return (
     <PhoneBody>
       <Head who="Thomas" big="Talk. Kat gets it." />
@@ -29,7 +30,7 @@ export function ThomasPhone() {
         <span className="text-3xl">{rec === "on" ? "■" : "🎙"}</span>
         {rec === "on" ? "Listening… tap to send" : "Hold to talk to Kat"}
       </button>
-      {rec === "sent" && <div className="mt-2 rounded-lg bg-[var(--good-bg)] p-2 text-sm text-[var(--good)]">Sent to Kat's inbox. She will sort it.</div>}
+      {rec === "sent" && <div className="mt-2 rounded-lg bg-[var(--good-bg)] p-2 text-sm text-[var(--good)]">Sent. If you said a name, it went to that person. If not, Kat sorts it. If it's not clear, it gets flagged, never guessed.</div>}
       <div className="label mt-4 mb-1">Heard today and where it went</div>
       <div className="space-y-1.5">
         {thomasHeard.map((h) => (
@@ -49,7 +50,18 @@ export function ThomasPhone() {
           </Card>
         ))}
       </div>
-      <div className="mt-3 rounded-lg bg-[var(--sunk)] p-2 text-center text-sm">📞 9 calls today · Kat took 7 · David took 2</div>
+      <div className="label mt-4 mb-1">Calls to the business number</div>
+      <Card>
+        <button onClick={() => setAllMe(!allMe)} className="flex w-full items-center justify-between text-left">
+          <span><span className="block font-semibold">Send all calls to me</span><span className="text-xs text-[var(--muted)]">For a storm or a busy day. Turn it off when you're done.</span></span>
+          <span className={cx("ml-3 flex h-7 w-12 shrink-0 items-center rounded-full p-1", allMe ? "justify-end bg-[#ec9220]" : "justify-start bg-[var(--sunk)]")}><span className="h-5 w-5 rounded-full bg-white shadow" /></span>
+        </button>
+        <div className="mt-2 border-t border-[var(--line)] pt-2 text-sm text-[var(--ink-soft)]">
+          {allMe ? <b>Every call rings you now.</b> : <>Press 1: estimates, rings David. Press 2: sales, rings Kat. Press 3: rings you.</>}
+          <div className="text-xs text-[var(--muted)]">After 6 PM, calls come to you.</div>
+        </div>
+      </Card>
+      <div className="mt-3 rounded-lg bg-[var(--sunk)] p-2 text-center text-sm">9 calls today · David took 4 · Kat took 4 · you took 1</div>
     </PhoneBody>
   );
 }
@@ -112,22 +124,37 @@ export function PhilPhone() {
 
 export function MikePhone() {
   const [said, setSaid] = useState("");
+  const [lv, setLv] = useState<string>("All");
+  const shown = mikeQueue.filter((m) => lv === "All" || m.level === lv);
+  const tone: Record<string, string> = { Urgent: "bg-[var(--bad)] text-white", High: "pill-warn", Medium: "pill-brand", Low: "bg-[var(--sunk)]", Someday: "bg-[var(--sunk)] text-[var(--muted)]" };
   return (
     <PhoneBody>
-      <Head who="Mike" big="Shop list" />
+      <Head who="Mike" big="Repair list" />
+      <div className="mb-2 flex flex-wrap gap-1">
+        {["All", ...levels].map((l) => (
+          <button key={l} onClick={() => setLv(l)} className={cx("rounded-full px-2.5 py-1 text-xs font-semibold", lv === l ? "bg-[#0c0701] text-[#fdf3e7]" : "bg-[var(--sunk)] text-[var(--ink-soft)]")}>{l}</button>
+        ))}
+      </div>
       <div className="space-y-1.5">
-        {mikeQueue.map((m) => (
-          <Card key={m.what} className="flex items-center justify-between py-2">
-            <div><div className="font-semibold">{m.what}</div><div className="text-sm text-[var(--ink-soft)]">{m.status}</div></div>
-            <span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", m.tag === "Next" ? "pill-brand" : m.tag === "Parts" ? "pill-warn" : "bg-[var(--sunk)]")}>{m.tag}</span>
+        {shown.map((m) => (
+          <Card key={m.what} className="py-2">
+            <div className="flex items-center justify-between"><span className="font-semibold">{m.what}</span><span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", tone[m.level])}>{m.level}</span></div>
+            <div className="text-sm text-[var(--ink-soft)]">{m.status}</div>
+            <div className="text-xs text-[var(--muted)]">From {m.from}</div>
           </Card>
         ))}
       </div>
+      <p className="mt-1 text-xs text-[var(--muted)]">Thomas says it, it lands here with a level. Low and Someday get looked at once a month.</p>
+      <div className="label mt-4 mb-1">This week</div>
+      <Card className="py-2 text-sm">
+        <div><b>Done:</b> {mikeWeek.done.join(", ")}</div>
+        <div className="mt-1"><b>Not done:</b> {mikeWeek.notDone.join(", ")}</div>
+      </Card>
       <div className="label mt-4 mb-1">Parts</div>
       <Card className="py-2 text-sm">{mikeParts.map((p) => <div key={p.part} className="flex justify-between border-b border-[var(--line)] py-1 last:border-0"><span>{p.part} <span className="text-[var(--muted)]">({p.for})</span></span><b>{p.state}</b></div>)}</Card>
       <div className="label mt-4 mb-1">Tell Thomas</div>
       <div className="grid grid-cols-2 gap-1.5">
-        {["Grinder is running", "Waiting on a part", "Need a hand", "Switched jobs"].map((t) => (
+        {["Fixed it", "Waiting on a part", "Need a hand", "Switched jobs"].map((t) => (
           <button key={t} onClick={() => setSaid(t)} className={cx("rounded-lg border p-2 text-sm font-semibold", said === t ? "border-[#ec9220] bg-[var(--chip)]" : "border-[var(--line)] bg-[var(--surface)]")}>{t}</button>
         ))}
       </div>
